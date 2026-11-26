@@ -10,9 +10,13 @@ index.html          메인 페이지 (메뉴, 슬라이드)
 about.html          소개 페이지 (인사말, GMI 목적, GMI 활동, 오시는 길)
 gallery.html        포토갤러리 (연도별 앨범, 사진 크게 보기)
 programs.html       프로그램 소개 (사명 발견 / 선교 훈련 / 선교 현장 / 국제학생)
+notice.html         공지사항 (목록, 글 보기, 관리자 글쓰기)
+api/notices.js      공지사항 저장·비밀번호 확인 (Vercel 서버에서 실행)
+data/notices.json   기본 공지 (저장소 연결 전, VS Code 미리보기에서 보이는 글)
 images/gallery/     포토갤러리 사진 (앨범별 폴더, 01.jpg 큰 사진 / 01_t.jpg 작은 사진)
 css/style.css       디자인 (색상은 맨 위 :root 에서 변경)
 js/main.js          메뉴 동작, 슬라이드 자동 전환
+js/notice.js        공지사항 목록·글쓰기 화면, 메인 페이지 최신 공지 5개
 images/photos/      메인 슬라이드 사진 넣는 곳
 ```
 
@@ -45,6 +49,7 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 | 인사말, 목적, 활동, 연락처 | `about.html` | 한글 문구를 찾아서 바로 수정 |
 | 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
+| 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자 글쓰기** → 비밀번호 입력 (코드 수정 필요 없음) |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
 | 슬라이드 사진 | `images/photos/` | 아래 "슬라이드 사진 바꾸기" 참고 |
@@ -72,3 +77,20 @@ GitHub에 코드를 올리면(push) Vercel이 자동으로 홈페이지를 다�
 - 처음 한 번만: https://vercel.com 에서 GitHub로 가입 → **Add New → Project** → `GMI_HomePage` **Import** → **Deploy**
 - 주소: https://gmihomepage.vercel.app
 - 배포 상황은 Vercel 대시보드에서 확인할 수 있어요.
+
+## 공지사항 글쓰기 설정 (처음 한 번만)
+공지사항은 코드를 고치지 않고 사이트에서 바로 올립니다. 글은 Vercel에 연결한 저장소(Upstash Redis, 무료)에 저장되고,
+비밀번호는 Vercel 서버에서만 확인하기 때문에 코드나 브라우저에는 드러나지 않습니다.
+
+1. **저장소 연결**: Vercel 대시보드 → `GMI_HomePage` 프로젝트 → **Storage** 탭 → **Create Database** →
+   **Upstash for Redis** 선택 → 무료(Free) 요금제로 만들고 이 프로젝트에 연결
+   (연결하면 `KV_REST_API_URL`, `KV_REST_API_TOKEN` 환경변수가 자동으로 추가됩니다)
+2. **비밀번호 정하기**: 프로젝트 → **Settings → Environment Variables** →
+   Key `NOTICE_PASSWORD`, Value 에 선생님들이 쓸 비밀번호 입력 → 환경(Production, Preview) 모두 체크 → **Save**
+3. **다시 배포**: **Deployments** → 가장 위 배포의 `⋯` → **Redeploy**
+4. 사이트의 공지사항 페이지 맨 아래 **관리자 글쓰기** → 비밀번호 입력 → **새 공지 쓰기**
+
+- 비밀번호를 바꾸려면 2번에서 값을 수정하고 3번(Redeploy)을 하면 됩니다.
+- 비밀번호를 8번 틀리면 그 기기에서는 15분 동안 글쓰기가 잠깁니다.
+- 설정 전에는 `data/notices.json` 에 적힌 기본 공지만 보이고 글쓰기는 막혀 있습니다.
+- 처음 글을 저장하면 `data/notices.json` 의 기본 공지가 저장소로 옮겨지고, 그 뒤로는 사이트에서 올린 글이 보입니다.

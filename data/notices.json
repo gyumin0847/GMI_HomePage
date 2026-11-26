@@ -1,0 +1,57 @@
+[
+  {
+    "id": "n-kingdom-2026",
+    "category": "행사",
+    "title": "2026-2 킹덤빌더 콘서트",
+    "date": "2026-10-02",
+    "body": "2026년 2학기 킹덤빌더 콘서트가 열렸습니다.\n함께해 주신 모든 분께 감사드립니다.",
+    "link": "gallery.html#kingdom-2026",
+    "linkLabel": "콘서트 사진 보기",
+    "pinned": false,
+    "createdAt": 1
+  },
+  {
+    "id": "n-workship-2026",
+    "category": "프로그램",
+    "title": "일터선교스쿨 · 월요일의 바이블",
+    "date": "2026-05-12",
+    "body": "일터선교스쿨이 ‘월요일의 바이블’을 주제로 진행되었습니다.\n일터에서 신앙으로 살아가는 삶을 함께 나누었습니다.",
+    "link": "programs.html#workship",
+    "linkLabel": "프로그램 소개 보기",
+    "pinned": false,
+    "createdAt": 1
+  },
+  {
+    "id": "n-indonesia-2025",
+    "category": "선교",
+    "title": "2025 인도네시아 선교",
+    "date": "2025-07",
+    "body": "2025년 여름, 인도네시아 선교를 다녀왔습니다.",
+    "link": "gallery.html#indonesia-2025",
+    "linkLabel": "선교 사진 보기",
+    "pinned": false,
+    "createdAt": 1
+  },
+  {
+    "id": "n-newsletter-2023-09",
+    "category": "소식",
+    "title": "뉴스레터 「사명소식」 9·10월호",
+    "date": "2023-09",
+    "body": "GMI 뉴스레터 「사명소식」 9·10월호가 발행되었습니다.",
+    "link": "",
+    "linkLabel": "",
+    "pinned": false,
+    "createdAt": 1
+  },
+  {
+    "id": "n-forum-2023",
+    "category": "포럼",
+    "title": "사명선교포럼",
+    "date": "2023-03-15",
+    "body": "‘전공을 통한 선교’를 주제로 사명선교포럼이 열렸습니다.",
+    "link": "programs.html#forum",
+    "linkLabel": "포럼 소개 보기",
+    "pinned": false,
+    "createdAt": 1
+  }
+]

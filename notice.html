@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공지사항 | 한동 글로벌 사명원</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="sub-page">
+  <!-- ===== 상단 헤더 / 메뉴 ===== -->
+  <header class="header" id="header">
+    <div class="inner header-inner">
+      <a href="index.html" class="logo">
+        <img class="logo-mark" src="images/logo.png" alt="GMI 로고" />
+        <span class="logo-text">
+          <strong>GMI</strong>
+          <small>한동 글로벌 사명원</small>
+        </span>
+      </a>
+
+      <nav class="gnb" id="gnb" aria-label="주 메뉴">
+        <ul class="gnb-list">
+          <li><a href="about.html">소개</a>
+            <ul class="sub">
+              <li><a href="about.html#greeting">인사말</a></li>
+              <li><a href="about.html#purpose">GMI 목적</a></li>
+              <li><a href="about.html#activity">GMI 활동</a></li>
+              <li><a href="about.html#location">오시는 길</a></li>
+            </ul>
+          </li>
+          <li><a href="programs.html">프로그램 소개</a>
+            <ul class="sub">
+              <li><a href="programs.html#discover">사명 발견</a></li>
+              <li><a href="programs.html#training">선교 훈련</a></li>
+              <li><a href="programs.html#field">선교 현장</a></li>
+              <li><a href="programs.html#international">국제학생</a></li>
+            </ul>
+          </li>
+          <li><a href="notice.html">공지사항</a>
+            <ul class="sub">
+              <li><a href="notice.html">공지사항</a></li>
+              <li><a href="notice.html?cat=소식">소식</a></li>
+            </ul>
+          </li>
+          <li><a href="gallery.html">포토갤러리</a>
+            <ul class="sub">
+              <li><a href="gallery.html#field">선교 현장</a></li>
+              <li><a href="gallery.html#school">훈련·학교</a></li>
+              <li><a href="gallery.html#forum">포럼</a></li>
+              <li><a href="gallery.html#event">행사·협력</a></li>
+            </ul>
+          </li>
+          <li><a href="#">자료</a>
+            <ul class="sub">
+              <li><a href="#">자료실</a></li>
+              <li><a href="#">서식 다운로드</a></li>
+            </ul>
+          </li>
+          <li><a href="index.html#contact">문의</a>
+            <ul class="sub">
+              <li><a href="#">자주 묻는 질문</a></li>
+              <li><a href="index.html#contact">문의하기</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- 메뉴에 마우스를 올리면 펼쳐지는 흰 배경 + 왼쪽 안내 문구 -->
+    <div class="mega-bg">
+      <div class="inner mega-inner">
+        <div class="mega-intro">
+          <p class="mega-eyebrow">GMI</p>
+          <p class="mega-title">함께하는 공간,<br />함께 자라는 사람들</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 페이지 상단 이미지 ===== -->
+  <section class="sub-visual sub-visual--short" style="background-image:url('images/gallery/kingdom-2026/05.jpg')">
+    <div class="inner">
+      <h1>공지사항</h1>
+      <p class="breadcrumb"><a href="index.html">홈</a> <span aria-hidden="true">›</span> 공지사항</p>
+    </div>
+  </section>
+
+  <!-- ===== 분류 탭 (글이 있는 분류만 자동으로 표시) ===== -->
+  <nav class="sub-tabs notice-cats" aria-label="공지 분류">
+    <div class="inner" id="noticeCats"><a href="notice.html" class="on">전체</a></div>
+  </nav>
+
+  <!-- 공지 글은 이 파일이 아니라 사이트의 ‘관리자 글쓰기’로 올립니다.
+       글쓰기 설정 전/VS Code 미리보기에서는 data/notices.json 의 글이 보입니다. -->
+  <main class="section notice-page" id="noticePage">
+    <div class="inner notice-inner">
+      <div class="admin-bar" id="adminBar" hidden>
+        <p><b>관리자 모드</b> 글을 쓰거나, 글을 열어 수정·삭제할 수 있어요.</p>
+        <div>
+          <button type="button" class="btn-small primary" id="newNotice">새 공지 쓰기</button>
+          <button type="button" class="btn-small" id="adminLogout">로그아웃</button>
+        </div>
+      </div>
+
+      <div id="noticeList">
+        <p class="notice-count" id="noticeCount">전체</p>
+        <ul class="board-list notice-board" id="noticeItems">
+          <li class="board-empty">공지사항을 불러오는 중이에요…</li>
+        </ul>
+        <nav class="pager" id="noticePager" aria-label="페이지"></nav>
+      </div>
+
+      <article class="notice-view" id="noticeView" hidden></article>
+
+      <p class="admin-entry"><button type="button" id="adminOpen">관리자 글쓰기</button></p>
+    </div>
+  </main>
+
+  <!-- ===== 관리자 로그인 ===== -->
+  <dialog class="dlg" id="loginDialog" aria-labelledby="loginTitle">
+    <form id="loginForm" class="dlg-form">
+      <h2 id="loginTitle">관리자 글쓰기</h2>
+      <p class="dlg-desc">GMI 선생님들께 안내된 비밀번호를 입력해 주세요.</p>
+      <label class="field">
+        <span>비밀번호</span>
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <p class="dlg-msg" id="loginMsg" role="status"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-small" data-close>취소</button>
+        <button type="submit" class="btn-small primary">확인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== 글쓰기 / 수정 ===== -->
+  <dialog class="dlg dlg-wide" id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm" class="dlg-form">
+      <h2 id="editTitle">새 공지 쓰기</h2>
+      <input type="hidden" name="id" />
+      <div class="field-row">
+        <label class="field">
+          <span>분류</span>
+          <select name="category">
+                <option>공지</option>
+                <option>모집</option>
+                <option>행사</option>
+                <option>프로그램</option>
+                <option>선교</option>
+                <option>포럼</option>
+                <option>소식</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>날짜</span>
+          <input type="date" name="date" required />
+        </label>
+      </div>
+      <label class="field">
+        <span>제목</span>
+        <input type="text" name="title" required maxlength="120" />
+      </label>
+      <label class="field">
+        <span>내용</span>
+        <textarea name="body" rows="10" maxlength="10000" placeholder="빈 줄을 넣으면 문단이 나뉘고, https:// 주소는 자동으로 링크가 돼요."></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>관련 링크 <small>(선택)</small></span>
+          <input type="text" name="link" maxlength="500" placeholder="예: gallery.html#kingdom-2026" />
+        </label>
+        <label class="field">
+          <span>버튼 이름 <small>(선택)</small></span>
+          <input type="text" name="linkLabel" maxlength="30" placeholder="자세히 보기" />
+        </label>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="pinned" />
+        <span>중요 공지로 맨 위에 고정</span>
+      </label>
+      <p class="dlg-msg" id="editMsg" role="status"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-small" data-close>취소</button>
+        <button type="submit" class="btn-small primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== 4. 하단 정보 ===== -->
+  <footer class="footer" id="contact">
+    <div class="inner">
+      <div class="footer-top">
+        <ul class="footer-links">
+          <li><a href="#"><b>개인정보처리방침</b></a></li>
+          <li><a href="#">이용약관</a></li>
+          <li><a href="#">이메일무단수집거부</a></li>
+          <li><a href="#">사이트맵</a></li>
+          <li><a href="https://www.youtube.com/channel/UCgSFm052-Du0BgyYuWyCRsQ" target="_blank" rel="noopener">유튜브</a></li>
+        </ul>
+      </div>
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img class="logo-mark" src="images/logo.png" alt="" />
+          <strong>GMI</strong>
+        </div>
+        <address class="footer-info">
+          <p><span>기관명</span> 한동대학교 한동글로벌사명원 (GMI)</p>
+          <p><span>주소</span> (37554) 경상북도 포항시 북구 흥해읍 한동로 558 한동대학교</p>
+          <p><span>전화</span> 054-260-3171~3174 <i></i> <span>팩스</span> 054-260-1179 <i></i> <span>이메일</span> gmi@handong.edu</p>
+        </address>
+      </div>
+      <p class="copyright">© 2026 GMI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/notice.js"></script>
+</body>
+</html>

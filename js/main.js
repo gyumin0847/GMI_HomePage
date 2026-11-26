@@ -95,7 +95,7 @@ if (hero) {
 }
 
 // ===== 소개 페이지 목차 탭: 지금 보고 있는 영역 표시 =====
-const tabLinks = document.querySelectorAll(".sub-tabs:not(.gallery-filter) a");
+const tabLinks = document.querySelectorAll(".sub-tabs:not(.gallery-filter):not(.notice-cats) a");
 if (tabLinks.length) {
   const targets = [...tabLinks].map((a) => document.querySelector(a.getAttribute("href")));
   const markTab = () => {

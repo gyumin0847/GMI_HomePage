@@ -39,10 +39,10 @@
               <li><a href="programs.html#international">국제학생</a></li>
             </ul>
           </li>
-          <li><a href="index.html#notice">공지사항</a>
+          <li><a href="notice.html">공지사항</a>
             <ul class="sub">
-              <li><a href="index.html#notice">공지사항</a></li>
-              <li><a href="#">소식</a></li>
+              <li><a href="notice.html">공지사항</a></li>
+              <li><a href="notice.html?cat=소식">소식</a></li>
             </ul>
           </li>
           <li><a href="gallery.html">포토갤러리</a>
@@ -128,7 +128,7 @@
           <li><a href="programs.html">
             <svg viewBox="0 0 24 24"><path d="M9 4h6M9 4a1 1 0 0 0-1 1v1h8V5a1 1 0 0 0-1-1M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 13l2 2 4-4" /></svg>
             <span>프로그램 안내</span></a></li>
-          <li><a href="#notice">
+          <li><a href="notice.html">
             <svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" /></svg>
             <span>공지사항</span></a></li>
           <li><a href="gallery.html">
@@ -175,26 +175,27 @@
         <div class="board" id="notice">
           <div class="sec-head">
             <h2>공지사항</h2>
-            <a href="#" class="more">더보기 <span aria-hidden="true">+</span></a>
+            <a href="notice.html" class="more">더보기 <span aria-hidden="true">+</span></a>
           </div>
+          <!-- 아래 목록은 서버에서 최신 공지를 못 불러올 때만 보입니다 (평소에는 js/notice.js 가 최신 5개로 바꿈) -->
           <ul class="board-list">
-            <li><a href="gallery.html#kingdom-2026">
+            <li><a href="notice.html?id=n-kingdom-2026">
               <span class="tag">행사</span>
               <span class="b-title">2026-2 킹덤빌더 콘서트</span>
               <time datetime="2026-10-02">2026.10.02</time></a></li>
-            <li><a href="programs.html#workship">
+            <li><a href="notice.html?id=n-workship-2026">
               <span class="tag">프로그램</span>
               <span class="b-title">일터선교스쿨 · 월요일의 바이블</span>
               <time datetime="2026-05-12">2026.05.12</time></a></li>
-            <li><a href="gallery.html#indonesia-2025">
+            <li><a href="notice.html?id=n-indonesia-2025">
               <span class="tag">선교</span>
               <span class="b-title">2025 인도네시아 선교</span>
               <time datetime="2025-07">2025.07</time></a></li>
-            <li><a href="#">
+            <li><a href="notice.html?id=n-newsletter-2023-09">
               <span class="tag">소식</span>
               <span class="b-title">뉴스레터 「사명소식」 9·10월호</span>
               <time datetime="2023-09">2023.09</time></a></li>
-            <li><a href="programs.html#forum">
+            <li><a href="notice.html?id=n-forum-2023">
               <span class="tag">포럼</span>
               <span class="b-title">사명선교포럼</span>
               <time datetime="2023-03-15">2023.03.15</time></a></li>
@@ -260,5 +261,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/notice.js"></script>
 </body>
 </html>
