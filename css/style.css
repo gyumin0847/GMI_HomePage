@@ -525,6 +525,22 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
 .bbs-view-body { min-height: 220px; padding: 36px 8px 48px; border-bottom: 1px solid #cfcbc6; font-size: 16px; line-height: 1.85; color: var(--text); overflow-wrap: anywhere; }
 .bbs-view-body p + p { margin-top: 1em; }
 .bbs-view-body a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.bbs-img { margin-top: 28px; text-align: center; }
+.bbs-img a { display: inline-block; text-decoration: none; }
+.bbs-img img { display: block; max-width: min(100%, 760px); height: auto; margin: 0 auto; border: 1px solid var(--line); }
+.bbs-files ul { display: flex; flex-direction: column; gap: 4px; }
+.bbs-clip { width: 15px; height: 15px; margin-left: 6px; vertical-align: -2px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.attach-list { display: flex; flex-direction: column; gap: 8px; }
+.attach-list:empty { display: none; }
+.attach-list li { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
+.attach-list img, .attach-file { flex-shrink: 0; width: 44px; height: 56px; object-fit: cover; border: 1px solid var(--line); background: var(--soft); }
+.attach-file { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+.attach-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-list .btn-small { height: 32px; padding: 0 12px; }
+.attach-add { position: relative; display: inline-flex; align-self: flex-start; align-items: center; height: 38px; padding: 0 16px; border: 1px dashed #b9b4ae; border-radius: 4px; font-size: 14px; color: var(--text); cursor: pointer; }
+.attach-add:hover { border-color: var(--ink); }
+.attach-add:focus-within { outline: 2px solid var(--primary-light); outline-offset: 2px; }
+.attach-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bbs-nav { margin-top: 40px; border-top: 1px solid #cfcbc6; }
 .bbs-nav li { display: flex; gap: 24px; padding: 13px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .bbs-nav span { flex-shrink: 0; width: 48px; font-weight: 500; color: var(--ink); }

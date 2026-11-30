@@ -1,8 +1,9 @@
 // =========================================================
 // 공지사항 API (Vercel 서버 함수 — 이 파일은 브라우저에 보이지 않습니다)
 //
-//   GET  /api/notices   → 공지 목록
-//   POST /api/notices   → { action: "login" | "save" | "delete", password, notice, id }
+//   GET  /api/notices          → 공지 목록
+//   GET  /api/notices?img=…    → 관리자가 올린 포스터 이미지
+//   POST /api/notices          → { action: "login" | "save" | "delete" | "upload", password, … }
 //
 // 필요한 설정 (Vercel 프로젝트 → Settings → Environment Variables)
 //   NOTICE_PASSWORD                     선생님들이 쓰는 글쓰기 비밀번호
@@ -19,6 +20,9 @@ const CATEGORIES = ["공지", "모집", "행사", "프로그램", "선교", "포
 const MAX_FAILS = 8;                 // 비밀번호를 이만큼 틀리면
 const LOCK_SECONDS = 15 * 60;        // 15분 동안 잠금
 const MAX_NOTICES = 1000;
+const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024; // 올릴 수 있는 이미지 크기 (화면에서 줄여서 올림)
+const UNSAVED_IMAGE_TTL = 2 * 24 * 3600;   // 올리고 저장하지 않은 이미지는 2일 뒤 삭제
+const REMOVED_IMAGE_TTL = 30 * 24 * 3600;  // 글에서 빠진 이미지는 30일 뒤 삭제 (실수 복구용)
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -59,6 +63,18 @@ function clientIp(req) {
 
 // 링크는 사이트 안 페이지(gallery.html#...) 또는 http(s) 주소만 허용
 const LINK_RE = /^(https?:\/\/|[\w-]+\.html)[^\s<>"'`]*$/i;
+// 첨부: 관리자가 올린 이미지 또는 사이트 폴더(images/notices, files/notices)의 파일
+const ATTACH_RE = /^(\/api\/notices\?img=[a-f0-9]{24}|(?:images|files)\/notices\/[\w.\-]+)$/;
+const IMG_KEY = (id) => `gmi:img:${id}`;
+const imageIds = (n) => (n && Array.isArray(n.attachments) ? n.attachments : [])
+  .map((a) => (/^\/api\/notices\?img=([a-f0-9]{24})$/.exec(a.url) || [])[1]).filter(Boolean);
+
+// 글에서 빠진 이미지는 일정 기간 뒤 지워지도록, 새로 쓰인 이미지는 계속 보관되도록 표시
+async function syncImages(before, after) {
+  const keep = new Set(imageIds(after));
+  for (const id of keep) await redis("PERSIST", IMG_KEY(id));
+  for (const id of imageIds(before)) if (!keep.has(id)) await redis("EXPIRE", IMG_KEY(id), REMOVED_IMAGE_TTL);
+}
 
 function cleanNotice(input, existing) {
   const str = (v, max) => String(v ?? "").trim().slice(0, max);
@@ -71,6 +87,9 @@ function cleanNotice(input, existing) {
     link: str(input.link, 500),
     linkLabel: str(input.linkLabel, 30),
     pinned: input.pinned === true,
+    attachments: (Array.isArray(input.attachments) ? input.attachments : []).slice(0, 10)
+      .map((a) => ({ name: str(a && a.name, 100) || "첨부파일", url: String((a && a.url) || ""), type: a && a.type === "file" ? "file" : "image" }))
+      .filter((a) => ATTACH_RE.test(a.url)),
     createdAt: existing ? existing.createdAt : Date.now(),
     updatedAt: Date.now(),
   };
@@ -87,6 +106,15 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === "GET") {
+      const imgId = new URL(req.url, "http://localhost").searchParams.get("img");
+      if (imgId !== null) {
+        const raw = /^[a-f0-9]{24}$/.test(imgId) && storageReady ? await redis("GET", IMG_KEY(imgId)) : null;
+        if (!raw) return res.status(404).json({ error: "이미지를 찾을 수 없습니다." });
+        const img = JSON.parse(raw);
+        res.setHeader("Content-Type", img.type);
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        return res.status(200).end(Buffer.from(img.data, "base64"));
+      }
       const notices = storageReady ? await loadNotices() : seed;
       return res.status(200).json({ notices, writable: storageReady && Boolean(PASSWORD) });
     }
@@ -117,6 +145,15 @@ module.exports = async (req, res) => {
 
     if (body.action === "login") return res.status(200).json({ ok: true });
 
+    if (body.action === "upload") {
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data || ""));
+      if (!m) return res.status(400).json({ error: "jpg, png 이미지만 올릴 수 있습니다." });
+      if (m[2].length * 0.75 > MAX_IMAGE_BYTES) return res.status(400).json({ error: "이미지 용량이 너무 큽니다." });
+      const id = crypto.randomBytes(12).toString("hex");
+      await redis("SET", IMG_KEY(id), JSON.stringify({ type: m[1], data: m[2] }), "EX", UNSAVED_IMAGE_TTL);
+      return res.status(200).json({ ok: true, url: `/api/notices?img=${id}` });
+    }
+
     const list = await loadNotices();
 
     if (body.action === "save") {
@@ -131,13 +168,15 @@ module.exports = async (req, res) => {
       const next = list.slice();
       if (index >= 0) next[index] = notice; else next.unshift(notice);
       await saveNotices(next, list);
+      await syncImages(index >= 0 ? list[index] : null, notice);
       return res.status(200).json({ ok: true, notice });
     }
 
     if (body.action === "delete") {
-      const next = list.filter((n) => n.id !== body.id);
-      if (next.length === list.length) return res.status(404).json({ error: "삭제할 게시물을 찾을 수 없습니다." });
-      await saveNotices(next, list);
+      const target = list.find((n) => n.id === body.id);
+      if (!target) return res.status(404).json({ error: "삭제할 게시물을 찾을 수 없습니다." });
+      await saveNotices(list.filter((n) => n !== target), list);
+      await syncImages(target, null);
       return res.status(200).json({ ok: true });
     }
 

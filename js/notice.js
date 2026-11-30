@@ -12,6 +12,10 @@
   const WRITER = "GMI";     // 작성자 표시
   const PW_KEY = "gmi-notice-pw";
   const LINK_RE = /^(https?:\/\/|[\w-]+\.html)[^\s<>"'`]*$/i;
+  const ATTACH_RE = /^(\/api\/notices\?img=[a-f0-9]{24}|(?:images|files)\/notices\/[\w.\-]+)$/;
+  const IMAGE_MAX = 1800;   // 올릴 때 이미지 긴 변을 이 크기로 줄임
+  const CLIP = '<svg class="bbs-clip" viewBox="0 0 24 24" role="img" aria-label="첨부파일"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" /></svg>';
+  const attachmentsOf = (n) => (Array.isArray(n.attachments) ? n.attachments : []).filter((a) => a && ATTACH_RE.test(a.url));
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDate = (d) => String(d || "").replace(/-/g, ".");
@@ -127,7 +131,7 @@
       const num = n.pinned ? '<span class="bbs-notice">공지</span>' : normal.length - normal.indexOf(n);
       return `<tr${n.pinned ? ' class="is-pinned"' : ""}>
         <td class="c-num">${num}</td>
-        <td class="c-title"><a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
+        <td class="c-title"><a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${attachmentsOf(n).length ? CLIP : ""}${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
         <td class="c-writer">${WRITER}</td>
         <td class="c-date">${fmtDate(n.date)}</td>
       </tr>`;
@@ -157,6 +161,8 @@
     const older = list[i + 1];
     const safeLink = n.link && LINK_RE.test(n.link) ? n.link : "";
     const external = /^https?:/i.test(safeLink);
+    const atts = attachmentsOf(n);
+    const images = atts.filter((a) => a.type === "image");
     viewBox.innerHTML = `
       <div class="bbs-view-head">
         <h2><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
@@ -165,8 +171,9 @@
           <div><dt>등록일</dt><dd>${fmtDate(n.date)}</dd></div>
         </dl>
       </div>
+      ${atts.length ? `<dl class="bbs-link bbs-files"><dt>첨부파일</dt><dd><ul>${atts.map((a) => `<li><a href="${esc(a.url)}" download="${esc(a.name)}">${esc(a.name)}</a></li>`).join("")}</ul></dd></dl>` : ""}
       ${safeLink ? `<dl class="bbs-link"><dt>관련 링크</dt><dd><a href="${esc(safeLink)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.linkLabel || safeLink)}</a></dd></dl>` : ""}
-      <div class="bbs-view-body">${renderBody(n.body)}</div>
+      <div class="bbs-view-body">${renderBody(n.body)}${images.map((a) => `<p class="bbs-img"><a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy" /></a></p>`).join("")}</div>
       <ul class="bbs-nav">
         <li><span>이전글</span>${older ? `<a href="${noticeUrl(older.id)}">${esc(older.title)}</a>` : "<em>이전글이 없습니다.</em>"}</li>
         <li><span>다음글</span>${newer ? `<a href="${noticeUrl(newer.id)}">${esc(newer.title)}</a>` : "<em>다음글이 없습니다.</em>"}</li>
@@ -187,6 +194,63 @@
   const editDlg = document.getElementById("editDialog");
   const editForm = document.getElementById("editForm");
   const editMsg = document.getElementById("editMsg");
+  const attachList = document.getElementById("attachList");
+  const attachInput = document.getElementById("attachInput");
+  let editAttachments = [];
+
+  function renderAttachments() {
+    attachList.innerHTML = editAttachments.map((a, i) => `<li>
+      ${a.type === "image" ? `<img src="${esc(a.url)}" alt="" />` : '<span class="attach-file">PDF</span>'}
+      <span class="attach-name">${esc(a.name)}</span>
+      <button type="button" class="btn-small" data-remove="${i}">삭제</button></li>`).join("");
+  }
+  attachList.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-remove]");
+    if (!b) return;
+    editAttachments.splice(Number(b.dataset.remove), 1);
+    renderAttachments();
+  });
+
+  // 이미지를 화면에서 줄인 뒤(긴 변 IMAGE_MAX) 서버에 올림
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, IMAGE_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`‘${file.name}’ 파일을 읽을 수 없습니다. jpg 또는 png 파일을 올려 주세요.`)); };
+      img.src = url;
+    });
+  }
+  attachInput.addEventListener("change", async () => {
+    const files = [...attachInput.files];
+    attachInput.value = "";
+    for (const file of files) {
+      if (editAttachments.length >= 10) { editMsg.textContent = "첨부는 10개까지 가능합니다."; break; }
+      editMsg.textContent = `‘${file.name}’ 올리는 중입니다…`;
+      try {
+        const data = await shrinkImage(file);
+        const { url } = await post({ action: "upload", data });
+        editAttachments.push({ name: file.name.replace(/\.[^.]+$/, "") + ".jpg", url, type: "image" });
+        renderAttachments();
+        editMsg.textContent = "";
+      } catch (err) {
+        editMsg.textContent = err.message;
+        if (err.status === 401) { editDlg.close(); updateAdminUi(); openLogin(); }
+        break;
+      }
+    }
+  });
   const OFFLINE_MSG = "글쓰기는 홈페이지(gmihomepage.vercel.app)에서만 할 수 있습니다.";
 
   function updateAdminUi() {
@@ -234,6 +298,8 @@
     f.link.value = n ? n.link || "" : "";
     f.linkLabel.value = n ? n.linkLabel || "" : "";
     f.pinned.checked = Boolean(n && n.pinned);
+    editAttachments = n ? attachmentsOf(n).map((a) => ({ ...a })) : [];
+    renderAttachments();
     document.getElementById("editTitle").textContent = n ? "공지 수정" : "공지 등록";
     editDlg.showModal();
     f.title.focus();
@@ -265,6 +331,7 @@
           link,
           linkLabel: f.linkLabel.value,
           pinned: f.pinned.checked,
+          attachments: editAttachments,
         },
       });
       location.href = noticeUrl(notice.id);
