@@ -49,7 +49,7 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 | 인사말, 목적, 활동, 연락처 | `about.html` | 한글 문구를 찾아서 바로 수정 |
 | 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
-| 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자 글쓰기** → 비밀번호 입력 (코드 수정 필요 없음) |
+| 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기** (코드 수정 필요 없음) |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
 | 슬라이드 사진 | `images/photos/` | 아래 "슬라이드 사진 바꾸기" 참고 |
@@ -88,7 +88,7 @@ GitHub에 코드를 올리면(push) Vercel이 자동으로 홈페이지를 다�
 2. **비밀번호 정하기**: 프로젝트 → **Settings → Environment Variables** →
    Key `NOTICE_PASSWORD`, Value 에 선생님들이 쓸 비밀번호 입력 → 환경(Production, Preview) 모두 체크 → **Save**
 3. **다시 배포**: **Deployments** → 가장 위 배포의 `⋯` → **Redeploy**
-4. 사이트의 공지사항 페이지 맨 아래 **관리자 글쓰기** → 비밀번호 입력 → **새 공지 쓰기**
+4. 사이트의 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기**
 
 - 비밀번호를 바꾸려면 2번에서 값을 수정하고 3번(Redeploy)을 하면 됩니다.
 - 비밀번호를 8번 틀리면 그 기기에서는 15분 동안 글쓰기가 잠깁니다.

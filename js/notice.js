@@ -8,6 +8,8 @@
   const FALLBACK = "data/notices.json";
   const PAGE_SIZE = 10;     // 한 페이지에 보이는 글 수
   const HOME_COUNT = 5;     // 메인 페이지에 보이는 글 수
+  const NEW_DAYS = 7;       // 등록 후 이 기간 동안 N 표시
+  const WRITER = "GMI";     // 작성자 표시
   const PW_KEY = "gmi-notice-pw";
   const LINK_RE = /^(https?:\/\/|[\w-]+\.html)[^\s<>"'`]*$/i;
 
@@ -22,6 +24,7 @@
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
+  const isNew = (n) => n.date.length === 10 && (Date.now() - new Date(n.date + "T00:00:00").getTime()) < NEW_DAYS * 864e5;
 
   // 본문: 줄바꿈 유지 + 주소는 자동으로 링크
   function renderBody(text) {
@@ -33,33 +36,30 @@
     }).join("");
   }
 
-  let state = { notices: [], online: false, writable: false };
+  let state = { notices: [], online: false };
 
   async function loadNotices() {
     try {
       const r = await fetch(API, { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
-      state = { notices: sortNotices(data.notices || []), online: true, writable: Boolean(data.writable) };
+      state = { notices: sortNotices(data.notices || []), online: true };
     } catch {
       const r = await fetch(FALLBACK, { cache: "no-store" });
-      state = { notices: sortNotices(await r.json()), online: false, writable: false };
+      state = { notices: sortNotices(await r.json()), online: false };
     }
     return state.notices;
-  }
-
-  function itemHtml(n) {
-    return `<li${n.pinned ? ' class="pinned"' : ""}><a href="${noticeUrl(n.id)}">
-      <span class="tag">${n.pinned ? "중요" : esc(n.category)}</span>
-      <span class="b-title">${esc(n.title)}</span>
-      <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></a></li>`;
   }
 
   // ----- 메인 페이지: 최신 공지 5개 -----
   const homeList = document.querySelector("#notice .board-list");
   if (homeList && !document.getElementById("noticePage")) {
     loadNotices().then((list) => {
-      if (list.length) homeList.innerHTML = list.slice(0, HOME_COUNT).map(itemHtml).join("");
+      if (!list.length) return;
+      homeList.innerHTML = list.slice(0, HOME_COUNT).map((n) => `<li><a href="${noticeUrl(n.id)}">
+        <span class="tag">${esc(n.category)}</span>
+        <span class="b-title">${esc(n.title)}</span>
+        <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></a></li>`).join("");
     }).catch(() => { /* 불러오지 못하면 HTML에 적힌 목록을 그대로 둠 */ });
     return;
   }
@@ -73,7 +73,7 @@
   const itemsEl = document.getElementById("noticeItems");
   const pagerEl = document.getElementById("noticePager");
   const countEl = document.getElementById("noticeCount");
-  const catsEl = document.getElementById("noticeCats");
+  const searchForm = listBox.querySelector(".bbs-search");
   const adminBar = document.getElementById("adminBar");
   const adminOpen = document.getElementById("adminOpen");
 
@@ -89,38 +89,54 @@
     });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401) setPw("");
-    if (!r.ok) throw Object.assign(new Error(data.error || "요청을 처리하지 못했어요."), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(data.error || "요청을 처리하지 못했습니다."), { status: r.status });
     return data;
   }
 
   // ----- 목록 -----
   function renderList() {
     const cat = params.get("cat") || "";
-    const all = state.notices;
-    const list = cat ? all.filter((n) => n.category === cat) : all;
+    const q = (params.get("q") || "").trim();
+    const field = params.get("field") === "all" ? "all" : "title";
+    searchForm.q.value = q;
+    searchForm.field.value = field;
+
+    let list = state.notices;
+    if (cat) list = list.filter((n) => n.category === cat);
+    if (q) {
+      const k = q.toLowerCase();
+      list = list.filter((n) => (n.title + (field === "all" ? "\n" + n.body : "")).toLowerCase().includes(k));
+    }
     const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     const current = Math.min(pages, Math.max(1, parseInt(params.get("page"), 10) || 1));
-    const link = (c, p) => {
-      const q = new URLSearchParams();
-      if (c) q.set("cat", c);
-      if (p > 1) q.set("page", p);
-      const s = q.toString();
+    const link = (p) => {
+      const u = new URLSearchParams();
+      if (cat) u.set("cat", cat);
+      if (q) { u.set("field", field); u.set("q", q); }
+      if (p > 1) u.set("page", p);
+      const s = u.toString();
       return `notice.html${s ? "?" + s : ""}`;
     };
 
-    // 분류 탭: 글이 있는 분류만
-    const cats = [...new Set(all.map((n) => n.category))];
-    catsEl.innerHTML = [`<a href="${link("", 1)}"${cat ? "" : ' class="on"'}>전체</a>`]
-      .concat(cats.map((c) => `<a href="${link(c, 1)}"${c === cat ? ' class="on"' : ""}>${esc(c)}</a>`)).join("");
+    countEl.innerHTML = `${cat ? esc(cat) : "전체"} <b>${list.length}</b>건${pages > 1 ? ` <span>(${current}/${pages} 페이지)</span>` : ""}`;
 
-    countEl.innerHTML = `${cat ? esc(cat) : "전체"} <b>${list.length}</b>건`;
+    // 번호: 고정 공지는 ‘공지’, 나머지는 최신 글이 가장 큰 번호
+    const normal = list.filter((n) => !n.pinned);
     const slice = list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-    itemsEl.innerHTML = slice.length ? slice.map(itemHtml).join("") : '<li class="board-empty">등록된 글이 없어요.</li>';
+    itemsEl.innerHTML = slice.length ? slice.map((n) => {
+      const num = n.pinned ? '<span class="bbs-notice">공지</span>' : normal.length - normal.indexOf(n);
+      return `<tr${n.pinned ? ' class="is-pinned"' : ""}>
+        <td class="c-num">${num}</td>
+        <td class="c-title"><a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
+        <td class="c-writer">${WRITER}</td>
+        <td class="c-date">${fmtDate(n.date)}</td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="4" class="bbs-empty">${q ? "검색 결과가 없습니다." : "등록된 게시물이 없습니다."}</td></tr>`;
 
     if (pages > 1) {
-      let html = current > 1 ? `<a href="${link(cat, current - 1)}" aria-label="이전 페이지">‹</a>` : "";
-      for (let p = 1; p <= pages; p++) html += p === current ? `<b aria-current="page">${p}</b>` : `<a href="${link(cat, p)}">${p}</a>`;
-      if (current < pages) html += `<a href="${link(cat, current + 1)}" aria-label="다음 페이지">›</a>`;
+      let html = current > 1 ? `<a href="${link(current - 1)}" aria-label="이전 페이지">‹</a>` : "";
+      for (let p = 1; p <= pages; p++) html += p === current ? `<b aria-current="page">${p}</b>` : `<a href="${link(p)}">${p}</a>`;
+      if (current < pages) html += `<a href="${link(current + 1)}" aria-label="다음 페이지">›</a>`;
       pagerEl.innerHTML = html;
     } else pagerEl.innerHTML = "";
   }
@@ -132,9 +148,8 @@
     const n = list[i];
     listBox.hidden = true;
     viewBox.hidden = false;
-    catsEl.closest("nav").hidden = true;
     if (!n) {
-      viewBox.innerHTML = '<p class="board-empty">글을 찾을 수 없어요. 지워졌거나 주소가 잘못되었을 수 있어요.</p><div class="notice-view-foot"><a class="btn-list" href="notice.html">목록</a></div>';
+      viewBox.innerHTML = '<p class="bbs-empty">게시물을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다.</p><div class="bbs-foot"><a class="bbs-btn" href="notice.html">목록</a></div>';
       return;
     }
     document.title = `${n.title} | 공지사항 | 한동 글로벌 사명원`;
@@ -143,23 +158,25 @@
     const safeLink = n.link && LINK_RE.test(n.link) ? n.link : "";
     const external = /^https?:/i.test(safeLink);
     viewBox.innerHTML = `
-      <header class="notice-view-head">
-        <span class="tag">${esc(n.category)}</span>
-        <h2>${esc(n.title)}</h2>
-        <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time>
-      </header>
-      <div class="notice-view-body">${renderBody(n.body)}</div>
-      ${safeLink ? `<a class="btn btn-line notice-view-link" href="${esc(safeLink)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.linkLabel || "자세히 보기")}</a>` : ""}
-      <ul class="notice-view-nav">
-        <li><span>이전글</span>${older ? `<a href="${noticeUrl(older.id)}">${esc(older.title)}</a>` : "<em>이전 글이 없어요</em>"}</li>
-        <li><span>다음글</span>${newer ? `<a href="${noticeUrl(newer.id)}">${esc(newer.title)}</a>` : "<em>다음 글이 없어요</em>"}</li>
+      <div class="bbs-view-head">
+        <h2><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
+        <dl class="bbs-meta">
+          <div><dt>작성자</dt><dd>${WRITER}</dd></div>
+          <div><dt>등록일</dt><dd>${fmtDate(n.date)}</dd></div>
+        </dl>
+      </div>
+      ${safeLink ? `<dl class="bbs-link"><dt>관련 링크</dt><dd><a href="${esc(safeLink)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.linkLabel || safeLink)}</a></dd></dl>` : ""}
+      <div class="bbs-view-body">${renderBody(n.body)}</div>
+      <ul class="bbs-nav">
+        <li><span>이전글</span>${older ? `<a href="${noticeUrl(older.id)}">${esc(older.title)}</a>` : "<em>이전글이 없습니다.</em>"}</li>
+        <li><span>다음글</span>${newer ? `<a href="${noticeUrl(newer.id)}">${esc(newer.title)}</a>` : "<em>다음글이 없습니다.</em>"}</li>
       </ul>
-      <div class="notice-view-foot">
-        <a class="btn-list" href="notice.html">목록</a>
+      <div class="bbs-foot">
         <div class="admin-only">
           <button type="button" class="btn-small" data-edit="${esc(n.id)}">수정</button>
           <button type="button" class="btn-small danger" data-delete="${esc(n.id)}">삭제</button>
         </div>
+        <a class="bbs-btn" href="notice.html">목록</a>
       </div>`;
   }
 
@@ -170,6 +187,7 @@
   const editDlg = document.getElementById("editDialog");
   const editForm = document.getElementById("editForm");
   const editMsg = document.getElementById("editMsg");
+  const OFFLINE_MSG = "글쓰기는 홈페이지(gmihomepage.vercel.app)에서만 할 수 있습니다.";
 
   function updateAdminUi() {
     page.classList.toggle("is-admin", isAdmin());
@@ -179,7 +197,7 @@
 
   function openLogin() {
     loginForm.reset();
-    loginMsg.textContent = state.online ? "" : "글쓰기는 온라인 사이트(gmihomepage.vercel.app)에서만 할 수 있어요.";
+    loginMsg.textContent = state.online ? "" : OFFLINE_MSG;
     loginDlg.showModal();
   }
 
@@ -188,14 +206,14 @@
     const pw = loginForm.password.value;
     const btn = loginForm.querySelector("[type=submit]");
     btn.disabled = true;
-    loginMsg.textContent = "확인하는 중…";
+    loginMsg.textContent = "확인 중입니다…";
     try {
       await post({ action: "login", password: pw });
       setPw(pw);
       loginDlg.close();
       updateAdminUi();
     } catch (err) {
-      loginMsg.textContent = state.online || err.status ? err.message : "온라인 사이트(gmihomepage.vercel.app)에서만 글을 올릴 수 있어요.";
+      loginMsg.textContent = state.online || err.status ? err.message : OFFLINE_MSG;
     } finally {
       btn.disabled = false;
     }
@@ -216,7 +234,7 @@
     f.link.value = n ? n.link || "" : "";
     f.linkLabel.value = n ? n.linkLabel || "" : "";
     f.pinned.checked = Boolean(n && n.pinned);
-    document.getElementById("editTitle").textContent = n ? "공지 수정" : "새 공지 쓰기";
+    document.getElementById("editTitle").textContent = n ? "공지 수정" : "공지 등록";
     editDlg.showModal();
     f.title.focus();
   }
@@ -228,13 +246,13 @@
     const date = orig.length === 7 && f.date.value === `${orig}-01` ? orig : f.date.value;
     const link = f.link.value.trim();
     if (link && !LINK_RE.test(link)) {
-      editMsg.textContent = "링크는 https:// 로 시작하는 주소나 gallery.html 같은 사이트 안 주소만 쓸 수 있어요.";
+      editMsg.textContent = "링크는 https:// 로 시작하는 주소 또는 gallery.html 과 같은 사이트 내 주소만 입력할 수 있습니다.";
       f.link.focus();
       return;
     }
     const btn = editForm.querySelector("[type=submit]");
     btn.disabled = true;
-    editMsg.textContent = "저장하는 중…";
+    editMsg.textContent = "저장 중입니다…";
     try {
       const { notice } = await post({
         action: "save",
@@ -264,7 +282,7 @@
     if (edit) openEditor(state.notices.find((n) => n.id === edit.dataset.edit));
     if (del) {
       const n = state.notices.find((x) => x.id === del.dataset.delete);
-      if (!n || !confirm(`‘${n.title}’ 글을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+      if (!n || !confirm(`‘${n.title}’ 게시물을 삭제하시겠습니까?\n삭제한 게시물은 복구할 수 없습니다.`)) return;
       try {
         await post({ action: "delete", id: n.id });
         location.href = "notice.html";
@@ -286,6 +304,6 @@
     const id = params.get("id");
     if (id) renderView(id); else renderList();
   }).catch(() => {
-    itemsEl.innerHTML = '<li class="board-empty">공지사항을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</li>';
+    itemsEl.innerHTML = '<tr><td colspan="4" class="bbs-empty">공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</td></tr>';
   });
 })();

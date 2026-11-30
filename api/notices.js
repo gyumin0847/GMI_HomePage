@@ -75,8 +75,8 @@ function cleanNotice(input, existing) {
     updatedAt: Date.now(),
   };
   if (!n.title) return { error: "제목을 입력해 주세요." };
-  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(n.date)) return { error: "날짜 형식이 올바르지 않아요." };
-  if (n.link && !LINK_RE.test(n.link)) return { error: "링크는 https:// 로 시작하는 주소나 gallery.html 같은 사이트 안 주소만 쓸 수 있어요." };
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(n.date)) return { error: "날짜 형식이 올바르지 않습니다." };
+  if (n.link && !LINK_RE.test(n.link)) return { error: "링크는 https:// 로 시작하는 주소 또는 gallery.html 과 같은 사이트 내 주소만 입력할 수 있습니다." };
   if (!n.link) n.linkLabel = "";
   return { notice: n };
 }
@@ -93,11 +93,11 @@ module.exports = async (req, res) => {
 
     if (req.method !== "POST") {
       res.setHeader("Allow", "GET, POST");
-      return res.status(405).json({ error: "허용되지 않는 요청이에요." });
+      return res.status(405).json({ error: "허용되지 않는 요청입니다." });
     }
 
     if (!storageReady || !PASSWORD) {
-      return res.status(503).json({ error: "아직 글쓰기 설정이 끝나지 않았어요. README의 ‘공지사항 글쓰기 설정’을 확인해 주세요." });
+      return res.status(503).json({ error: "글쓰기 설정이 완료되지 않았습니다. README의 ‘공지사항 글쓰기 설정’을 확인해 주세요." });
     }
 
     const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -106,12 +106,12 @@ module.exports = async (req, res) => {
     const failKey = `gmi:fail:${clientIp(req)}`;
     const fails = Number(await redis("GET", failKey)) || 0;
     if (fails >= MAX_FAILS) {
-      return res.status(429).json({ error: "비밀번호를 여러 번 틀려서 15분 동안 잠겼어요. 잠시 후 다시 시도해 주세요." });
+      return res.status(429).json({ error: "비밀번호를 여러 번 잘못 입력하여 15분간 이용이 제한됩니다." });
     }
     if (!passwordMatches(body.password)) {
       const count = await redis("INCR", failKey);
       if (count === 1) await redis("EXPIRE", failKey, LOCK_SECONDS);
-      return res.status(401).json({ error: "비밀번호가 맞지 않아요." });
+      return res.status(401).json({ error: "비밀번호가 일치하지 않습니다." });
     }
     if (fails) await redis("DEL", failKey);
 
@@ -122,8 +122,8 @@ module.exports = async (req, res) => {
     if (body.action === "save") {
       const input = body.notice && typeof body.notice === "object" ? body.notice : {};
       const index = input.id ? list.findIndex((n) => n.id === input.id) : -1;
-      if (input.id && index < 0) return res.status(404).json({ error: "수정할 글을 찾지 못했어요. 새로고침 후 다시 시도해 주세요." });
-      if (index < 0 && list.length >= MAX_NOTICES) return res.status(400).json({ error: "공지가 너무 많아요. 오래된 글을 정리해 주세요." });
+      if (input.id && index < 0) return res.status(404).json({ error: "수정할 게시물을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요." });
+      if (index < 0 && list.length >= MAX_NOTICES) return res.status(400).json({ error: "게시물 수가 너무 많습니다. 오래된 게시물을 정리해 주세요." });
 
       const { notice, error } = cleanNotice(input, index >= 0 ? list[index] : null);
       if (error) return res.status(400).json({ error });
@@ -136,14 +136,14 @@ module.exports = async (req, res) => {
 
     if (body.action === "delete") {
       const next = list.filter((n) => n.id !== body.id);
-      if (next.length === list.length) return res.status(404).json({ error: "지울 글을 찾지 못했어요." });
+      if (next.length === list.length) return res.status(404).json({ error: "삭제할 게시물을 찾을 수 없습니다." });
       await saveNotices(next, list);
       return res.status(200).json({ ok: true });
     }
 
-    return res.status(400).json({ error: "알 수 없는 요청이에요." });
+    return res.status(400).json({ error: "잘못된 요청입니다." });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요." });
+    return res.status(500).json({ error: "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." });
   }
 };
