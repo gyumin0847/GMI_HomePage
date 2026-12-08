@@ -52,7 +52,7 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 | 인사말, 목적, 활동, 연락처 | `about.html` | 한글 문구를 찾아서 바로 수정 |
 | 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
-| 자주 묻는 질문 추가·수정, 문의 메일 주소 | `contact.html` | `<details class="faq-item">` 블록 복사 / `gmi@handong.edu` 찾아서 수정 |
+| 자주 묻는 질문 추가·수정, 문의 메일 주소 | `contact.html` | `<details class="faq-item">` 블록 복사 / `gmiteam@handong.edu` 찾아서 수정 |
 | 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기** (코드 수정 필요 없음) |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
