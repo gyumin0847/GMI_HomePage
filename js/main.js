@@ -183,15 +183,3 @@ if (lightbox) {
   });
 }
 
-// ===== 문의 페이지: 메일 주소 복사 =====
-document.querySelectorAll("[data-copy]").forEach((btn) => {
-  btn.addEventListener("click", async () => {
-    const msg = btn.parentElement.querySelector(".copy-msg");
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy);
-      if (msg) msg.textContent = "주소가 복사되었습니다.";
-    } catch {
-      if (msg) msg.textContent = btn.dataset.copy;
-    }
-  });
-});

@@ -605,22 +605,14 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
 .faq-more { margin-top: 8px; }
 .faq-more a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
-.ask-section { background: var(--soft); }
-.ask-lead { margin-top: -8px; font-size: 16px; color: var(--text); }
-.ask-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 28px; padding: 36px 40px; border-top: 2px solid var(--ink); background: #fff; }
-.ask-mail { display: flex; flex-direction: column; gap: 6px; }
-.ask-label { font-size: 14px; color: var(--muted); }
-.ask-mail strong { font-family: var(--font-en); font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -0.01em; }
-.ask-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.ask-btns .btn-small { height: 40px; }
-.copy-msg { font-size: 13px; color: var(--primary); }
-.ask-info { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
-.ask-info div { display: flex; gap: 16px; }
-.ask-info dt { width: 32px; font-weight: 500; }
-.ask-info dd { color: var(--text); font-variant-numeric: tabular-nums; }
-.ask-guide { margin-top: 28px; padding: 24px 28px; border: 1px solid var(--line); background: #fff; font-size: 15px; color: var(--text); }
-.ask-guide ul { margin-top: 10px; padding-left: 18px; list-style: disc; line-height: 1.9; }
-.ask-note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.ask-section { padding-top: 40px; }
+.ask-lead { margin-top: -8px; font-size: 15px; color: var(--text); }
+.ask-table { margin-top: 24px; border-top: 2px solid var(--ink); font-size: 15px; }
+.ask-table div { display: flex; border-bottom: 1px solid var(--line); }
+.ask-table dt { flex-shrink: 0; width: 140px; padding: 16px 20px; background: #faf9f7; font-weight: 500; }
+.ask-table dd { padding: 16px 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+.ask-table a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.ask-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
 
 /* =========================================================
    태블릿 / 모바일
@@ -711,8 +703,8 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
   .faq-item summary { gap: 12px; padding: 16px 4px; font-size: 15px; }
   .faq-a { padding: 16px 4px 20px 44px; font-size: 14px; }
   .faq-a::before { left: 4px; top: 14px; }
-  .ask-box { padding: 28px 20px; }
-  .ask-guide { padding: 20px; }
+  .ask-table dt { width: 72px; padding: 14px 10px; }
+  .ask-table dd { padding: 14px 12px; }
   .notice-page { padding-top: 40px; }
   .bbs-search { width: 100%; }
   .bbs-search input { flex: 1; width: auto; min-width: 0; }
