@@ -538,6 +538,12 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
 .bbs-view-body { min-height: 220px; padding: 36px 8px 48px; border-bottom: 1px solid #cfcbc6; font-size: 16px; line-height: 1.85; color: var(--text); overflow-wrap: anywhere; }
 .bbs-view-body p + p { margin-top: 1em; }
 .bbs-view-body a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.bbs-view-body .bbs-apply, .bbs-view-body .bbs-apply + p { margin-top: 28px; }
+.bbs-view-body .bbs-apply a {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 220px; min-height: 52px; padding: 12px 32px;
+  border-radius: 4px; background: var(--primary); color: #fff; font-size: 17px; font-weight: 700; line-height: 1.4; text-decoration: none; transition: background .2s;
+}
+.bbs-view-body .bbs-apply a:hover { background: #a3231b; }
 .bbs-img { margin-top: 28px; text-align: center; }
 .bbs-img a { display: inline-block; text-decoration: none; }
 .bbs-img img { display: block; max-width: min(100%, 760px); height: auto; margin: 0 auto; border: 1px solid var(--line); }
@@ -735,6 +741,7 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
   .bbs-view-head h2 { padding: 18px 4px 14px; font-size: 17px; }
   .bbs-meta, .bbs-link { padding-inline: 4px; }
   .bbs-view-body { padding: 28px 4px 40px; font-size: 15px; }
+  .bbs-view-body .bbs-apply a { display: flex; }
   .bbs-nav li { gap: 14px; padding-inline: 4px; }
   .field-row { grid-template-columns: 1fr; }
   .dlg-form { padding: 24px 20px; }
