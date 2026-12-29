@@ -183,6 +183,16 @@
           <input type="date" name="date" required />
         </label>
       </div>
+      <div class="field-row recruit-fields" id="recruitFields" hidden>
+        <label class="field">
+          <span>모집 마감일 <small>(이날까지 ‘모집 중’)</small></span>
+          <input type="date" name="deadline" />
+        </label>
+        <label class="check">
+          <input type="checkbox" name="closed" />
+          <span>모집 마감 (바로 ‘마감’으로 표시)</span>
+        </label>
+      </div>
       <label class="field">
         <span>제목</span>
         <input type="text" name="title" required maxlength="120" />

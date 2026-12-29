@@ -15,7 +15,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-2-kb-special",
@@ -81,7 +82,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-1-kb-school-part2",
@@ -99,7 +101,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-kacs",
@@ -153,7 +156,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-ai-mission-school",
@@ -171,7 +175,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-workship-2026",
@@ -189,7 +194,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-1-kb-school",
@@ -207,7 +213,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-eum-school",
@@ -225,7 +232,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-2026-1-kb-concert",
