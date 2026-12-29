@@ -31,6 +31,16 @@
   };
   const isNew = (n) => n.date.length === 10 && (Date.now() - new Date(n.date + "T00:00:00").getTime()) < NEW_DAYS * 864e5;
 
+  // 모집 글 상태: 마감 체크 또는 마감일이 지나면 ‘마감’, 마감일까지는 ‘모집 중’ (한국 시간 기준)
+  // 둘 다 없으면 알 수 없으므로 표시하지 않음
+  const todayKst = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  function statusBadge(n) {
+    if (n.category !== "모집" || (!n.closed && !n.deadline)) return "";
+    return n.closed || n.deadline < todayKst()
+      ? '<span class="recruit is-closed">마감</span>'
+      : '<span class="recruit is-open">모집 중</span>';
+  }
+
   // 본문: 줄바꿈 유지 + 주소는 자동으로 링크
   function renderBody(text) {
     return String(text || "").split(/\n{2,}/).map((para) => {
@@ -62,7 +72,7 @@
     loadNotices().then((list) => {
       if (!list.length) return;
       homeList.innerHTML = list.slice(0, HOME_COUNT).map((n) => `<li><a href="${noticeUrl(n.id)}">
-        <span class="tag">${esc(n.category)}</span>
+        <span class="tag">${esc(n.category)}</span>${statusBadge(n)}
         <span class="b-title">${esc(n.title)}</span>
         <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></a></li>`).join("");
     }).catch(() => { /* 불러오지 못하면 HTML에 적힌 목록을 그대로 둠 */ });
@@ -132,7 +142,7 @@
       const num = n.pinned ? '<span class="bbs-notice">공지</span>' : normal.length - normal.indexOf(n);
       return `<tr${n.pinned ? ' class="is-pinned"' : ""}>
         <td class="c-num">${num}</td>
-        <td class="c-title"><a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${attachmentsOf(n).length ? CLIP : ""}${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
+        <td class="c-title">${statusBadge(n)}<a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${attachmentsOf(n).length ? CLIP : ""}${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
         <td class="c-writer">${WRITER}</td>
         <td class="c-date">${fmtDate(n.date)}</td>
       </tr>`;
@@ -167,10 +177,11 @@
     const images = atts.filter((a) => a.type === "image");
     viewBox.innerHTML = `
       <div class="bbs-view-head">
-        <h2><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
+        <h2>${statusBadge(n)}<span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
         <dl class="bbs-meta">
           <div><dt>작성자</dt><dd>${WRITER}</dd></div>
           <div><dt>등록일</dt><dd>${fmtDate(n.date)}</dd></div>
+          ${n.category === "모집" && n.deadline ? `<div><dt>모집 마감일</dt><dd>${fmtDate(n.deadline)}</dd></div>` : ""}
         </dl>
       </div>
       ${atts.length ? `<dl class="bbs-link bbs-files"><dt>첨부파일</dt><dd><ul>${atts.map((a) => `<li><a href="${esc(a.url)}" download="${esc(a.name)}">${esc(a.name)}</a></li>`).join("")}</ul></dd></dl>` : ""}
@@ -285,6 +296,11 @@
     }
   });
 
+  // 모집 마감일·마감 체크는 분류가 ‘모집’일 때만 보임
+  const recruitFields = document.getElementById("recruitFields");
+  const updateRecruitFields = () => { recruitFields.hidden = editForm.elements.category.value !== "모집"; };
+  editForm.elements.category.addEventListener("change", updateRecruitFields);
+
   function openEditor(n) {
     editForm.reset();
     editMsg.textContent = "";
@@ -301,6 +317,9 @@
     f.link.value = n ? n.link || "" : "";
     f.linkLabel.value = n ? n.linkLabel || "" : "";
     f.pinned.checked = Boolean(n && n.pinned);
+    f.deadline.value = n ? n.deadline || "" : "";
+    f.closed.checked = Boolean(n && n.closed);
+    updateRecruitFields();
     editAttachments = n ? attachmentsOf(n).map((a) => ({ ...a })) : [];
     renderAttachments();
     document.getElementById("editTitle").textContent = n ? "공지 수정" : "공지 등록";
@@ -341,6 +360,8 @@
           link,
           linkLabel: f.linkLabel.value,
           pinned: f.pinned.checked,
+          deadline: f.deadline.value,
+          closed: f.closed.checked,
           attachments: editAttachments,
         },
       });
