@@ -19,8 +19,9 @@ images/notices/     기본 공지에 붙은 포스터 이미지
 files/library/      자료실 PDF 파일
 images/gallery/     포토갤러리 사진 (앨범별 폴더, 01.jpg 큰 사진 / 01_t.jpg 작은 사진)
 css/style.css       디자인 (색상은 맨 위 :root 에서 변경)
+fonts/pretendard/   본문 글꼴 (Pretendard, 무료 글꼴)
 js/main.js          메뉴 동작, 슬라이드 자동 전환
-js/notice.js        공지사항 목록·글쓰기 화면, 메인 페이지 최신 공지 5개
+js/notice.js        공지사항 목록·글쓰기 화면, 메인 페이지 최신 공지 5개와 포스터 2개
 images/photos/      메인 슬라이드 사진 넣는 곳
 images/og.jpg       카카오톡 등에 링크를 보냈을 때 보이는 사진
 404.html            없는 주소로 들어왔을 때 보이는 안내 페이지
@@ -60,6 +61,8 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 | 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기** (코드 수정 필요 없음) |
 | 메뉴, 맨 아래 주소·연락처 | 모든 `.html` 파일 | 페이지마다 똑같이 들어 있으므로 **전체 파일에서 찾아 바꾸기**(Ctrl+Shift+H)로 한 번에 수정 |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
+| 메인 프로그램·포토갤러리 사진 | `index.html` | `field-grid`, `gallery-grid` 안의 `<img src=...>` 경로 수정 |
+| 메인 포스터 2개 | 사이트에서 | 공지에 세로 포스터를 올리면 최신 글 순서로 자동으로 바뀜 |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
 | 슬라이드 사진 | `images/photos/` | 아래 "슬라이드 사진 바꾸기" 참고 |
 

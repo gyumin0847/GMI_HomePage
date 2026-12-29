@@ -8,6 +8,7 @@
   const FALLBACK = "data/notices.json";
   const PAGE_SIZE = 10;     // 한 페이지에 보이는 글 수
   const HOME_COUNT = 5;     // 메인 페이지에 보이는 글 수
+  const HOME_POSTERS = 2;   // 메인 페이지에 보이는 포스터 수
   const NEW_DAYS = 7;       // 등록 후 이 기간 동안 N 표시
   const WRITER = "GMI";     // 작성자 표시
   const PW_KEY = "gmi-notice-pw";
@@ -66,6 +67,28 @@
     return state.notices;
   }
 
+  // ----- 메인 페이지: 포스터가 붙은 최신 글 (세로 포스터만, 가로 배너는 건너뜀) -----
+  async function renderHomePosters(list) {
+    const box = document.getElementById("homePosters");
+    if (!box) return;
+    const isPortrait = (src) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalHeight > img.naturalWidth);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    });
+    const picked = [];
+    for (const n of list) {
+      const poster = attachmentsOf(n).find((a) => a.type === "image");
+      if (poster && await isPortrait(poster.url)) picked.push({ n, src: poster.url });
+      if (picked.length === HOME_POSTERS) break;
+    }
+    if (picked.length < HOME_POSTERS) return;
+    box.innerHTML = picked.map(({ n, src }) => `<li><a href="${noticeUrl(n.id)}">
+      <img src="${esc(src)}" alt="" />
+      <p>${statusBadge(n)}${esc(n.title)}</p></a></li>`).join("");
+  }
+
   // ----- 메인 페이지: 최신 공지 5개 -----
   const homeList = document.querySelector("#notice .board-list");
   if (homeList && !document.getElementById("noticePage")) {
@@ -75,6 +98,7 @@
         <span class="tag">${esc(n.category)}</span>${statusBadge(n)}
         <span class="b-title">${esc(n.title)}</span>
         <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></a></li>`).join("");
+      renderHomePosters(list);
     }).catch(() => { /* 불러오지 못하면 HTML에 적힌 목록을 그대로 둠 */ });
     return;
   }

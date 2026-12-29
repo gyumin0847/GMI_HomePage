@@ -58,6 +58,26 @@ if (hero) {
   const slides = document.querySelectorAll(".slide");
   let current = 0;
   let timer = null;
+  let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches; // 움직임 줄이기 설정이면 멈춘 채로 시작
+
+  // 슬라이드 조작: 이전 / 번호 / 다음 / 멈춤
+  const ctrl = document.createElement("div");
+  ctrl.className = "inner hero-ctrl";
+  ctrl.innerHTML = `
+    <button type="button" class="hc-prev" aria-label="이전 사진"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <p class="hc-count"><b></b> / ${slides.length}</p>
+    <button type="button" class="hc-next" aria-label="다음 사진"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button type="button" class="hc-play"><svg viewBox="0 0 24 24"><path class="i-pause" d="M9 6v12M15 6v12" /><path class="i-play" d="M9 6l9 6-9 6z" /></svg></button>`;
+  hero.append(ctrl);
+  const playBtn = ctrl.querySelector(".hc-play");
+  const markPaused = () => {
+    playBtn.classList.toggle("is-paused", paused);
+    playBtn.setAttribute("aria-label", paused ? "자동 넘김 시작" : "자동 넘김 멈춤");
+  };
+  markPaused();
+  ctrl.querySelector(".hc-prev").addEventListener("click", () => goTo(current - 1));
+  ctrl.querySelector(".hc-next").addEventListener("click", () => goTo(current + 1));
+  playBtn.addEventListener("click", () => { paused = !paused; markPaused(); restart(); });
 
   // data-bg에 적힌 사진을 배경으로 넣기
   slides.forEach((slide) => {
@@ -71,12 +91,13 @@ if (hero) {
     slides[current].classList.remove("active");
     current = (index + slides.length) % slides.length;
     slides[current].classList.add("active");
+    ctrl.querySelector(".hc-count b").textContent = current + 1;
     restart();
   }
 
   function restart() {
     clearTimeout(timer);
-    if (!document.hidden) timer = setTimeout(() => goTo(current + 1), SLIDE_INTERVAL);
+    if (!document.hidden && !paused) timer = setTimeout(() => goTo(current + 1), SLIDE_INTERVAL);
   }
 
   document.addEventListener("visibilitychange", restart);
