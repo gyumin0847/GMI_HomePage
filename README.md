@@ -53,7 +53,7 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 |---|---|---|
 | 슬라이드 문구, 메인 페이지 내용 | `index.html` | 한글 문구를 찾아서 바로 수정 |
 | 인사말, 목적, 활동, 연락처 | `about.html` | 한글 문구를 찾아서 바로 수정 |
-| 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
+| 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<details class="prog">` 블록 복사 (파일 안 설명 참고) |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
 | 자주 묻는 질문 추가·수정, 문의 메일 주소 | `contact.html` | `<details class="faq-item">` 블록 복사 / `gmiteam@handong.edu` 찾아서 수정 |
 | 자료실 자료 추가 | `library.html` + `files/library/` | PDF를 폴더에 넣고 `<tr>` 블록 복사 (파일 안 설명 참고). 선교사님 이름·사역지, 개인 연락처가 있는지 먼저 확인 |
