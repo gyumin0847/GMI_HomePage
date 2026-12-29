@@ -108,6 +108,16 @@ if (tabLinks.length) {
   markTab();
 }
 
+// ===== 프로그램 페이지: 주소에 프로그램이 적혀 있으면(programs.html#forum) 펼쳐서 보여주기 =====
+if (document.querySelector("details.prog")) {
+  const openFromHash = () => {
+    const el = document.getElementById(location.hash.slice(1));
+    if (el && el.matches("details.prog")) el.open = true;
+  };
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+}
+
 // ===== 포토갤러리: 분류 탭 =====
 const filterLinks = document.querySelectorAll(".gallery-filter a");
 if (filterLinks.length) {

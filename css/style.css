@@ -429,14 +429,28 @@ a:hover .thumb img { transform: scale(1.06); }
 .prog-photo img { display: block; width: 100%; aspect-ratio: 21 / 8; object-fit: cover; border-radius: 6px; }
 .prog-photo figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .prog-list { margin-top: 48px; border-top: 1px solid var(--ink); }
-.prog { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; padding: 36px 0; border-bottom: 1px solid #dedad5; scroll-margin-top: calc(var(--header-h) + 72px); }
-.prog-name h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
-.prog-name p { margin-top: 6px; font-family: var(--font-en); font-size: 13px; font-weight: 500; color: var(--primary); }
-.prog-body > p { font-size: 16px; line-height: 1.85; color: var(--text); }
-.prog-body dl { display: grid; grid-template-columns: 84px 1fr; gap: 10px 16px; margin-top: 18px; font-size: 15px; line-height: 1.65; }
+/* 프로그램 한 줄: 이름과 설명(summary)은 항상 보이고, 누르면 자세한 내용(prog-body)이 펼쳐짐 */
+.prog { border-bottom: 1px solid #dedad5; scroll-margin-top: calc(var(--header-h) + 72px); }
+.prog summary {
+  position: relative; display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto 1fr; column-gap: 80px;
+  padding: 32px 56px 32px 0; cursor: pointer; list-style: none;
+}
+.prog summary::-webkit-details-marker { display: none; }
+.prog summary::after {
+  content: ""; position: absolute; right: 10px; top: 40px; width: 10px; height: 10px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .25s;
+}
+.prog[open] summary::after { transform: translateY(5px) rotate(-135deg); }
+.prog h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; transition: color .2s; }
+.prog summary:hover h3 { color: var(--primary); }
+.prog-en { grid-row: 2; margin-top: 6px; font-family: var(--font-en); font-size: 13px; font-weight: 500; color: var(--primary); }
+.prog-desc { grid-column: 2; grid-row: 1 / 3; font-size: 16px; line-height: 1.85; color: var(--text); }
+.prog-body { margin-left: calc((100% - 136px) / 3 + 80px); padding: 0 56px 32px 0; }
+.prog-body dl { display: grid; grid-template-columns: 84px 1fr; gap: 10px 16px; margin-bottom: 18px; font-size: 15px; line-height: 1.65; }
 .prog-body dt { font-weight: 700; color: var(--ink); }
 .prog-body dd { color: var(--muted); }
-.prog-body .text-link { margin-top: 18px; }
+.prog-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.prog-links .text-link { margin-top: 0; }
 .prog-contact { padding: 72px 0; background: var(--ink); color: rgba(255,255,255,.75); text-align: center; }
 .prog-contact p { font-size: 16px; }
 .prog-contact-info { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 20px; font-weight: 700; color: #fff; }
@@ -700,7 +714,13 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
   .sub-tabs a::after { left: 16px; right: 16px; }
   .greeting-grid { grid-template-columns: 1fr; gap: 32px; }
   .about-row { grid-template-columns: 1fr; gap: 28px; }
-  .prog { grid-template-columns: 1fr; gap: 14px; padding: 28px 0; }
+  /* 접혀 있을 때는 설명을 한 줄만 보여 전체를 빠르게 훑을 수 있게 */
+  .prog summary { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 18px 40px 18px 0; }
+  .prog summary::after { top: 24px; right: 6px; }
+  .prog-en { grid-row: auto; margin-top: 4px; }
+  .prog-desc { grid-column: auto; grid-row: auto; margin-top: 6px; font-size: 15px; line-height: 1.7; }
+  .prog:not([open]) .prog-desc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .prog-body { margin-left: 0; padding: 0 0 24px; }
   .prog-photo img { aspect-ratio: 16 / 9; }
   .album-grid { grid-template-columns: repeat(3, 1fr); }
   .gallery-page { padding-top: 48px; }
@@ -757,7 +777,7 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
   .album-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .prog-body dl { grid-template-columns: 1fr; gap: 2px; }
   .prog-body dd + dt { margin-top: 10px; }
-  .prog-name h3 { font-size: 20px; }
+  .prog h3 { font-size: 20px; }
   .album-head h3 { font-size: 20px; }
   .year-group + .year-group { margin-top: 80px; }
   .year-nav { margin-bottom: 40px; }
