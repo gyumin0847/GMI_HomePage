@@ -52,7 +52,8 @@
     "link": "",
     "linkLabel": "",
     "pinned": false,
-    "createdAt": 1
+    "createdAt": 1,
+    "closed": true
   },
   {
     "id": "n-kingdom-2026",
