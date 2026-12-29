@@ -478,6 +478,10 @@ a:hover .thumb img { transform: scale(1.06); }
 .bbs-table tr.is-pinned td { background: #fcfbf9; }
 .bbs-table tr.is-pinned .c-title a { font-weight: 500; }
 .bbs-cat { color: var(--muted); }
+.bbs-table col.c-file { width: 140px; }
+.bbs-table td.c-file a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.bbs-table td.c-file a:hover { color: var(--primary); }
+.bbs-table td.c-file span { font-size: 13px; color: var(--muted); }
 .bbs-notice { display: inline-block; padding: 2px 8px; border: 1px solid var(--primary); font-size: 12px; color: var(--primary); }
 .bbs-new { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 2px; background: var(--primary-light); font-family: var(--font-en); font-size: 9px; font-style: normal; font-weight: 700; color: #fff; vertical-align: 2px; }
 .bbs-empty { padding: 64px 8px !important; text-align: center; color: var(--muted); }
@@ -714,6 +718,7 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
   .bbs-table td { display: block; padding: 0; border: 0; text-align: left; }
   .bbs-table td.c-title { white-space: normal; font-size: 15px; line-height: 1.5; }
   .bbs-table td.c-date { margin-top: 6px; font-size: 13px; }
+  .library-table td.c-date, .library-table td.c-file { display: inline-block; margin: 6px 12px 0 0; font-size: 13px; }
   .bbs-table tr.is-pinned td { background: none; }
   .bbs-table tr.is-pinned { background: #fcfbf9; }
   .bbs-table tr.is-pinned td.c-num { display: block; margin-bottom: 6px; }

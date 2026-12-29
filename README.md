@@ -12,10 +12,11 @@ gallery.html        포토갤러리 (연도별 앨범, 사진 크게 보기)
 programs.html       프로그램 소개 (사명 발견 / 선교 훈련 / 선교 현장 / 국제학생)
 notice.html         공지사항 (목록, 글 보기, 관리자 글쓰기)
 contact.html        문의 (자주 묻는 질문, 메일 문의 안내)
+library.html        자료실 (뉴스레터, 브로셔, 리플렛 PDF)
 api/notices.js      공지사항 저장·비밀번호 확인 (Vercel 서버에서 실행)
 data/notices.json   기본 공지 (저장소 연결 전, VS Code 미리보기에서 보이는 글)
 images/notices/     기본 공지에 붙은 포스터 이미지
-files/notices/      기본 공지에 붙은 PDF 등 첨부파일
+files/library/      자료실 PDF 파일
 images/gallery/     포토갤러리 사진 (앨범별 폴더, 01.jpg 큰 사진 / 01_t.jpg 작은 사진)
 css/style.css       디자인 (색상은 맨 위 :root 에서 변경)
 js/main.js          메뉴 동작, 슬라이드 자동 전환
@@ -53,6 +54,7 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 | 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
 | 자주 묻는 질문 추가·수정, 문의 메일 주소 | `contact.html` | `<details class="faq-item">` 블록 복사 / `gmiteam@handong.edu` 찾아서 수정 |
+| 자료실 자료 추가 | `library.html` + `files/library/` | PDF를 폴더에 넣고 `<tr>` 블록 복사 (파일 안 설명 참고). 선교사님 이름·사역지, 개인 연락처가 있는지 먼저 확인 |
 | 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기** (코드 수정 필요 없음) |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
