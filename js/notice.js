@@ -156,7 +156,7 @@
       viewBox.innerHTML = '<p class="bbs-empty">게시물을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다.</p><div class="bbs-foot"><a class="bbs-btn" href="notice.html">목록</a></div>';
       return;
     }
-    document.title = `${n.title} | 공지사항 | 한동 글로벌 사명원`;
+    document.title = `${n.title} | 공지사항 | 한동글로벌사명원`;
     const newer = list[i - 1];
     const older = list[i + 1];
     const safeLink = n.link && LINK_RE.test(n.link) ? n.link : "";

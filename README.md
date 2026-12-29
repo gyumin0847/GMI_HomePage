@@ -1,4 +1,4 @@
-# 한동 글로벌 사명원 (GMI) 홈페이지
+# 한동글로벌사명원 (GMI) 홈페이지
 
 🔗 https://gmihomepage.vercel.app
 
@@ -22,6 +22,8 @@ css/style.css       디자인 (색상은 맨 위 :root 에서 변경)
 js/main.js          메뉴 동작, 슬라이드 자동 전환
 js/notice.js        공지사항 목록·글쓰기 화면, 메인 페이지 최신 공지 5개
 images/photos/      메인 슬라이드 사진 넣는 곳
+images/og.jpg       카카오톡 등에 링크를 보냈을 때 보이는 사진
+404.html            없는 주소로 들어왔을 때 보이는 안내 페이지
 ```
 
 ## 내 컴퓨터에서 보고 수정하기
@@ -49,13 +51,14 @@ git clone https://github.com/gyumin0847/GMI_HomePage.git
 ### 4. 어디를 고치면 되나요?
 | 바꾸고 싶은 것 | 파일 | 위치 |
 |---|---|---|
-| 메뉴 이름, 슬라이드 문구, 기관 이름 | `index.html` | 한글 문구를 찾아서 바로 수정 |
+| 슬라이드 문구, 메인 페이지 내용 | `index.html` | 한글 문구를 찾아서 바로 수정 |
 | 인사말, 목적, 활동, 연락처 | `about.html` | 한글 문구를 찾아서 바로 수정 |
 | 프로그램 추가·수정 | `programs.html` | 해당 분야의 `<article class="prog">` 블록 복사 |
 | 포토갤러리 사진·앨범 추가 | `gallery.html` + `images/gallery/` | 파일 안 설명(주석)대로 `<li>` 한 줄 또는 `<section class="album">` 블록 복사 |
 | 자주 묻는 질문 추가·수정, 문의 메일 주소 | `contact.html` | `<details class="faq-item">` 블록 복사 / `gmiteam@handong.edu` 찾아서 수정 |
 | 자료실 자료 추가 | `library.html` + `files/library/` | PDF를 폴더에 넣고 `<tr>` 블록 복사 (파일 안 설명 참고). 선교사님 이름·사역지, 개인 연락처가 있는지 먼저 확인 |
 | 공지사항 글 쓰기·수정·삭제 | 사이트에서 | 공지사항 페이지 맨 아래 **관리자** → 비밀번호 입력 → **글쓰기** (코드 수정 필요 없음) |
+| 메뉴, 맨 아래 주소·연락처 | 모든 `.html` 파일 | 페이지마다 똑같이 들어 있으므로 **전체 파일에서 찾아 바꾸기**(Ctrl+Shift+H)로 한 번에 수정 |
 | 전체 색상, 글꼴 | `css/style.css` | 맨 위 `:root { ... }` |
 | 슬라이드 넘어가는 시간 | `js/main.js` | 맨 위 `SLIDE_INTERVAL` (5000 = 5초) |
 | 슬라이드 사진 | `images/photos/` | 아래 "슬라이드 사진 바꾸기" 참고 |

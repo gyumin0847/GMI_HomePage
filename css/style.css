@@ -293,6 +293,7 @@ a:hover .thumb img { transform: scale(1.06); }
 .footer-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; color: #fff; }
 .footer-brand strong { font-family: var(--font-en); font-size: 22px; letter-spacing: .12em; }
 .footer-info { font-style: normal; line-height: 1.95; }
+.footer-info a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-info span { color: rgba(255,255,255,.88); margin-right: 6px; }
 .footer-info i { display: inline-block; width: 1px; height: 11px; margin: 0 12px; background: rgba(255,255,255,.2); }
 .copyright { padding-block: 0 44px; font-family: var(--font-en); font-size: 12px; letter-spacing: .04em; color: rgba(255,255,255,.4); }
@@ -491,6 +492,14 @@ p.bbs-empty { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--l
 .pager a { color: var(--muted); }
 .pager a:hover { color: var(--ink); text-decoration: underline; }
 .pager b { font-weight: 700; color: var(--primary); }
+
+.library-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.library-note a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 없는 주소 안내 (404) */
+.notfound { padding: 200px 0 140px; text-align: center; }
+.notfound h1 { font-size: 28px; }
+.notfound p { margin: 14px 0 32px; color: var(--text); }
 
 /* 관리자 */
 .admin-entry { margin-top: 72px; text-align: right; }

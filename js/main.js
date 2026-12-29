@@ -7,8 +7,8 @@ const gnb = document.getElementById("gnb");
 const menuBtn = document.getElementById("menuBtn");
 const isMobile = () => window.matchMedia("(max-width: 1024px)").matches;
 
-// 스크롤하면 헤더를 흰색으로
-const onScroll = () => header.classList.toggle("solid", window.scrollY > 10);
+// 스크롤하면 헤더를 흰색으로 (always-solid 가 있으면 항상 흰색: 404.html)
+const onScroll = () => header.classList.toggle("solid", header.classList.contains("always-solid") || window.scrollY > 10);
 window.addEventListener("scroll", onScroll);
 onScroll();
 
