@@ -12,6 +12,7 @@
   const WRITER = "GMI";     // 작성자 표시
   const PW_KEY = "gmi-notice-pw";
   const LINK_RE = /^(https?:\/\/|[\w-]+\.html)[^\s<>"'`]*$/i;
+  const APPLY_RE = /^https?:\/\/[^\s<>"'`]+$/i; // 신청 링크 (네이버폼·구글폼 등)
   const ATTACH_RE = /^(\/api\/notices\?img=[a-f0-9]{24}|(?:images|files)\/notices\/[\w.\-]+)$/;
   const IMAGE_MAX = 1800;   // 올릴 때 이미지 긴 변을 이 크기로 줄임
   const CLIP = '<svg class="bbs-clip" viewBox="0 0 24 24" role="img" aria-label="첨부파일"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" /></svg>';
@@ -29,6 +30,16 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   };
   const isNew = (n) => n.date.length === 10 && (Date.now() - new Date(n.date + "T00:00:00").getTime()) < NEW_DAYS * 864e5;
+
+  // 모집 글 상태: 마감 체크 또는 마감일이 지나면 ‘마감’, 마감일까지는 ‘모집 중’ (한국 시간 기준)
+  // 둘 다 없으면 알 수 없으므로 표시하지 않음
+  const todayKst = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  function statusBadge(n) {
+    if (n.category !== "모집" || (!n.closed && !n.deadline)) return "";
+    return n.closed || n.deadline < todayKst()
+      ? '<span class="recruit is-closed">마감</span>'
+      : '<span class="recruit is-open">모집 중</span>';
+  }
 
   // 본문: 줄바꿈 유지 + 주소는 자동으로 링크
   function renderBody(text) {
@@ -61,7 +72,7 @@
     loadNotices().then((list) => {
       if (!list.length) return;
       homeList.innerHTML = list.slice(0, HOME_COUNT).map((n) => `<li><a href="${noticeUrl(n.id)}">
-        <span class="tag">${esc(n.category)}</span>
+        <span class="tag">${esc(n.category)}</span>${statusBadge(n)}
         <span class="b-title">${esc(n.title)}</span>
         <time datetime="${esc(n.date)}">${fmtDate(n.date)}</time></a></li>`).join("");
     }).catch(() => { /* 불러오지 못하면 HTML에 적힌 목록을 그대로 둠 */ });
@@ -131,7 +142,7 @@
       const num = n.pinned ? '<span class="bbs-notice">공지</span>' : normal.length - normal.indexOf(n);
       return `<tr${n.pinned ? ' class="is-pinned"' : ""}>
         <td class="c-num">${num}</td>
-        <td class="c-title"><a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${attachmentsOf(n).length ? CLIP : ""}${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
+        <td class="c-title">${statusBadge(n)}<a href="${noticeUrl(n.id)}"><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</a>${attachmentsOf(n).length ? CLIP : ""}${isNew(n) ? '<i class="bbs-new" title="새 글">N</i>' : ""}</td>
         <td class="c-writer">${WRITER}</td>
         <td class="c-date">${fmtDate(n.date)}</td>
       </tr>`;
@@ -160,20 +171,22 @@
     const newer = list[i - 1];
     const older = list[i + 1];
     const safeLink = n.link && LINK_RE.test(n.link) ? n.link : "";
+    const applyLink = n.applyLink && APPLY_RE.test(n.applyLink) ? n.applyLink : "";
     const external = /^https?:/i.test(safeLink);
     const atts = attachmentsOf(n);
     const images = atts.filter((a) => a.type === "image");
     viewBox.innerHTML = `
       <div class="bbs-view-head">
-        <h2><span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
+        <h2>${statusBadge(n)}<span class="bbs-cat">[${esc(n.category)}]</span> ${esc(n.title)}</h2>
         <dl class="bbs-meta">
           <div><dt>작성자</dt><dd>${WRITER}</dd></div>
           <div><dt>등록일</dt><dd>${fmtDate(n.date)}</dd></div>
+          ${n.category === "모집" && n.deadline ? `<div><dt>모집 마감일</dt><dd>${fmtDate(n.deadline)}</dd></div>` : ""}
         </dl>
       </div>
       ${atts.length ? `<dl class="bbs-link bbs-files"><dt>첨부파일</dt><dd><ul>${atts.map((a) => `<li><a href="${esc(a.url)}" download="${esc(a.name)}">${esc(a.name)}</a></li>`).join("")}</ul></dd></dl>` : ""}
       ${safeLink ? `<dl class="bbs-link"><dt>관련 링크</dt><dd><a href="${esc(safeLink)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(n.linkLabel || safeLink)}</a></dd></dl>` : ""}
-      <div class="bbs-view-body">${renderBody(n.body)}${images.map((a) => `<p class="bbs-img"><a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy" /></a></p>`).join("")}</div>
+      <div class="bbs-view-body">${renderBody(n.body)}${applyLink ? `<p class="bbs-apply"><a href="${esc(applyLink)}" target="_blank" rel="noopener">신청하기<span class="sr-only"> (새 창)</span></a></p>` : ""}${images.map((a) => `<p class="bbs-img"><a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy" /></a></p>`).join("")}</div>
       <ul class="bbs-nav">
         <li><span>이전글</span>${older ? `<a href="${noticeUrl(older.id)}">${esc(older.title)}</a>` : "<em>이전글이 없습니다.</em>"}</li>
         <li><span>다음글</span>${newer ? `<a href="${noticeUrl(newer.id)}">${esc(newer.title)}</a>` : "<em>다음글이 없습니다.</em>"}</li>
@@ -283,6 +296,11 @@
     }
   });
 
+  // 모집 마감일·마감 체크는 분류가 ‘모집’일 때만 보임
+  const recruitFields = document.getElementById("recruitFields");
+  const updateRecruitFields = () => { recruitFields.hidden = editForm.elements.category.value !== "모집"; };
+  editForm.elements.category.addEventListener("change", updateRecruitFields);
+
   function openEditor(n) {
     editForm.reset();
     editMsg.textContent = "";
@@ -295,9 +313,13 @@
     f.date.value = d.length === 7 ? `${d}-01` : d;
     f.date.dataset.orig = d;
     f.body.value = n ? n.body : "";
+    f.applyLink.value = n ? n.applyLink || "" : "";
     f.link.value = n ? n.link || "" : "";
     f.linkLabel.value = n ? n.linkLabel || "" : "";
     f.pinned.checked = Boolean(n && n.pinned);
+    f.deadline.value = n ? n.deadline || "" : "";
+    f.closed.checked = Boolean(n && n.closed);
+    updateRecruitFields();
     editAttachments = n ? attachmentsOf(n).map((a) => ({ ...a })) : [];
     renderAttachments();
     document.getElementById("editTitle").textContent = n ? "공지 수정" : "공지 등록";
@@ -310,6 +332,12 @@
     const f = editForm.elements;
     const orig = f.date.dataset.orig || "";
     const date = orig.length === 7 && f.date.value === `${orig}-01` ? orig : f.date.value;
+    const applyLink = f.applyLink.value.trim();
+    if (applyLink && !APPLY_RE.test(applyLink)) {
+      editMsg.textContent = "신청 링크는 https:// 로 시작하는 주소만 입력할 수 있습니다.";
+      f.applyLink.focus();
+      return;
+    }
     const link = f.link.value.trim();
     if (link && !LINK_RE.test(link)) {
       editMsg.textContent = "링크는 https:// 로 시작하는 주소 또는 gallery.html 과 같은 사이트 내 주소만 입력할 수 있습니다.";
@@ -328,9 +356,12 @@
           title: f.title.value,
           date,
           body: f.body.value,
+          applyLink,
           link,
           linkLabel: f.linkLabel.value,
           pinned: f.pinned.checked,
+          deadline: f.deadline.value,
+          closed: f.closed.checked,
           attachments: editAttachments,
         },
       });

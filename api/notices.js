@@ -41,7 +41,12 @@ async function redis(...command) {
 
 async function loadNotices() {
   const raw = await redis("GET", KEY);
-  return raw ? JSON.parse(raw) : seed;
+  if (!raw) return seed;
+  // 모집 상태 기능이 생기기 전에 저장된 기본 공지에는 data/notices.json 의 마감 여부를 채워 줌
+  return JSON.parse(raw).map((n) => {
+    const base = n.closed === undefined && n.deadline === undefined && seed.find((s) => s.id === n.id);
+    return base && base.closed ? { ...n, closed: true } : n;
+  });
 }
 
 async function saveNotices(list, previous) {
@@ -63,6 +68,8 @@ function clientIp(req) {
 
 // 링크는 사이트 안 페이지(gallery.html#...) 또는 http(s) 주소만 허용
 const LINK_RE = /^(https?:\/\/|[\w-]+\.html)[^\s<>"'`]*$/i;
+// 신청 링크는 네이버폼·구글폼 등 바깥 주소(http, https)만 허용
+const APPLY_RE = /^https?:\/\/[^\s<>"'`]+$/i;
 // 첨부: 관리자가 올린 이미지 또는 사이트 폴더(images/notices, files/notices)의 파일
 const ATTACH_RE = /^(\/api\/notices\?img=[a-f0-9]{24}|(?:images|files)\/notices\/[\w.\-]+)$/;
 const IMG_KEY = (id) => `gmi:img:${id}`;
@@ -84,9 +91,12 @@ function cleanNotice(input, existing) {
     title: str(input.title, 120),
     date: str(input.date, 10),
     body: String(input.body ?? "").replace(/\r\n?/g, "\n").trim().slice(0, 10000),
+    applyLink: str(input.applyLink, 500),
     link: str(input.link, 500),
     linkLabel: str(input.linkLabel, 30),
     pinned: input.pinned === true,
+    deadline: input.category === "모집" ? str(input.deadline, 10) : "",      // 모집 마감일 (없으면 빈칸)
+    closed: input.category === "모집" && input.closed === true,              // 마감일과 관계없이 마감
     attachments: (Array.isArray(input.attachments) ? input.attachments : []).slice(0, 10)
       .map((a) => ({ name: str(a && a.name, 100) || "첨부파일", url: String((a && a.url) || ""), type: a && a.type === "file" ? "file" : "image" }))
       .filter((a) => ATTACH_RE.test(a.url)),
@@ -95,6 +105,8 @@ function cleanNotice(input, existing) {
   };
   if (!n.title) return { error: "제목을 입력해 주세요." };
   if (!/^\d{4}-\d{2}(-\d{2})?$/.test(n.date)) return { error: "날짜 형식이 올바르지 않습니다." };
+  if (n.applyLink && !APPLY_RE.test(n.applyLink)) return { error: "신청 링크는 https:// 로 시작하는 주소만 입력할 수 있습니다." };
+  if (n.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(n.deadline)) return { error: "모집 마감일 형식이 올바르지 않습니다." };
   if (n.link && !LINK_RE.test(n.link)) return { error: "링크는 https:// 로 시작하는 주소 또는 gallery.html 과 같은 사이트 내 주소만 입력할 수 있습니다." };
   if (!n.link) n.linkLabel = "";
   return { notice: n };
